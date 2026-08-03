@@ -1,0 +1,37 @@
+#!/bin/sh
+
+LED4="/sys/class/leds/amber:power"
+LED6="/sys/class/leds/green:power"
+
+echo none > "$LED4/trigger"
+echo none > "$LED6/trigger"
+
+FAIL4=0
+FAIL6=0
+
+while true
+do
+    if ping -4 -c1 -W2 8.8.8.8 >/dev/null 2>&1; then
+        FAIL4=0
+        echo 0 > "$LED4/brightness"
+    else
+        FAIL4=$((FAIL4 + 1))
+
+        if [ "$FAIL4" -ge 3 ]; then
+            echo 1 > "$LED4/brightness"
+        fi
+    fi
+
+    if ping -6 -c1 -W2 2001:4860:4860::8888 >/dev/null 2>&1; then
+        FAIL6=0
+        echo 0 > "$LED6/brightness"
+    else
+        FAIL6=$((FAIL6 + 1))
+
+        if [ "$FAIL6" -ge 3 ]; then
+            echo 1 > "$LED6/brightness"
+        fi
+    fi
+
+    sleep 10
+done
