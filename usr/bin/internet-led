@@ -6,6 +6,9 @@ LED6="/sys/class/leds/green:power"
 echo none > "$LED4/trigger"
 echo none > "$LED6/trigger"
 
+LED4_STATE=0
+LED6_STATE=0
+
 FAIL4=0
 FAIL6=0
 
@@ -13,23 +16,33 @@ while true
 do
     if ping -4 -c1 -W2 8.8.8.8 >/dev/null 2>&1; then
         FAIL4=0
-        echo 0 > "$LED4/brightness"
+
+        if [ "$LED4_STATE" -ne 0 ]; then
+            echo 0 > "$LED4/brightness"
+            LED4_STATE=0
+        fi
     else
         FAIL4=$((FAIL4 + 1))
 
-        if [ "$FAIL4" -ge 3 ]; then
+        if [ "$FAIL4" -ge 3 ] && [ "$LED4_STATE" -ne 1 ]; then
             echo 1 > "$LED4/brightness"
+            LED4_STATE=1
         fi
     fi
 
     if ping -6 -c1 -W2 2001:4860:4860::8888 >/dev/null 2>&1; then
         FAIL6=0
-        echo 0 > "$LED6/brightness"
+
+        if [ "$LED6_STATE" -ne 0 ]; then
+            echo 0 > "$LED6/brightness"
+            LED6_STATE=0
+        fi
     else
         FAIL6=$((FAIL6 + 1))
 
-        if [ "$FAIL6" -ge 3 ]; then
+        if [ "$FAIL6" -ge 3 ] && [ "$LED6_STATE" -ne 1 ]; then
             echo 1 > "$LED6/brightness"
+            LED6_STATE=1
         fi
     fi
 
